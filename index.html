@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ourdailyoutfit — Katalog Fashion Harian</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-neutral-900 font-sans antialiased">
+
+  <!-- HEADER & NAVBAR UTAMA -->
+  <header class="sticky top-0 z-50 bg-white border-b border-neutral-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <a href="#" class="text-lg sm:text-xl font-black tracking-tight lowercase">
+        ourdailyoutfit<span class="text-red-600">.</span>
+      </a>
+
+      <!-- Tab Utama (Desktop): ALL / WOMAN / MAN / KIDS -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-bold tracking-wide">
+        <button data-gender="all" class="gender-btn border-b-2 border-neutral-900 py-5">ALL</button>
+        <button data-gender="woman" class="gender-btn border-b-2 border-transparent text-neutral-500 hover:text-neutral-900 py-5">WOMAN</button>
+        <button data-gender="man" class="gender-btn border-b-2 border-transparent text-neutral-500 hover:text-neutral-900 py-5">MAN</button>
+        <button data-gender="kids" class="gender-btn border-b-2 border-transparent text-neutral-500 hover:text-neutral-900 py-5">KIDS</button>
+      </nav>
+
+      <!-- Kolom Pencarian -->
+      <div class="flex-1 max-w-xs">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Cari outfit..."
+          class="w-full px-3 py-1.5 text-sm border border-neutral-300 rounded-sm focus:outline-none focus:border-neutral-900"
+        />
+      </div>
+    </div>
+
+    <!-- Tab Utama (Mobile) -->
+    <div class="md:hidden flex justify-around border-t border-neutral-100 text-xs font-bold tracking-wide">
+      <button data-gender="all" class="gender-btn flex-1 py-2.5 border-b-2 border-neutral-900">ALL</button>
+      <button data-gender="woman" class="gender-btn flex-1 py-2.5 border-b-2 border-transparent text-neutral-500">WOMAN</button>
+      <button data-gender="man" class="gender-btn flex-1 py-2.5 border-b-2 border-transparent text-neutral-500">MAN</button>
+      <button data-gender="kids" class="gender-btn flex-1 py-2.5 border-b-2 border-transparent text-neutral-500">KIDS</button>
+    </div>
+  </header>
+
+  <!-- BANNER OURDAILYOUTFIT -->
+  <section class="bg-neutral-900 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <p class="text-xs font-semibold tracking-[0.25em] uppercase text-red-400 mb-3">
+        Curated Fashion Finds
+      </p>
+      <h1 class="text-3xl sm:text-5xl font-black tracking-tight lowercase mb-3">
+        ourdailyoutfit
+      </h1>
+      <p class="text-sm sm:text-base text-neutral-300 max-w-xl">
+        Inspirasi outfit simpel untuk Woman, Man, dan Kids. Pilih kategori Daily, Office, Party, hingga Sport dan langsung belanja itemnya di Shopee.
+      </p>
+    </div>
+  </section>
+
+  <!-- SUB-SECTION FILTER & KATALOG -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Tombol Sub-Section: Daily / Office / Party / Sport -->
+    <div id="category-filters" class="flex items-center gap-2 overflow-x-auto pb-4 mb-6">
+      <button data-category="all" class="cat-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-neutral-900 text-white rounded-sm whitespace-nowrap">Semua Outfit</button>
+      <button data-category="daily outfit" class="cat-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 rounded-sm whitespace-nowrap">Daily Outfit</button>
+      <button data-category="office outfit" class="cat-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 rounded-sm whitespace-nowrap">Office Outfit</button>
+      <button data-category="party outfit" class="cat-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 rounded-sm whitespace-nowrap">Party Outfit</button>
+      <button data-category="sport outfit" class="cat-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 rounded-sm whitespace-nowrap">Sport Outfit</button>
+    </div>
+
+    <!-- Jumlah Produk -->
+    <p id="result-count" class="text-xs text-neutral-500 mb-4"></p>
+
+    <!-- Grid Produk (2 kolom HP, 4 kolom Desktop) -->
+    <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6"></div>
+
+    <!-- Pesan Jika Kosong -->
+    <div id="empty-state" class="hidden text-center py-16 text-neutral-500 text-sm">
+      Belum ada produk untuk kombinasi filter ini.
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-neutral-200 mt-12 py-8 px-4 text-center text-xs text-neutral-500">
+    <p>&copy; 2026 ourdailyoutfit. Katalog Rekomendasi Fashion.</p>
+    <p class="mt-1">Tautan belanja pada halaman ini merupakan tautan afiliasi Shopee.</p>
+  </footer>
+
+  <!-- DATA PRODUK & LOGIKA FILTER -->
+  <script>
+    // Data produk disinkronkan dari spreadsheet Rekap Katalog & Progres Shopee Affiliate.
+    // Untuk menambah produk baru, tinggal paste baris dari kolom "Kode JS Siap Copy" di bawah ini.
+    const products = [
+      {
+        id: 1,
+        name: "The Clean Girl Denim Outfit You'll Wear on Repeat",
+        gender: "woman",
+        category: "daily outfit",
+        price: "Under 200K",
+        image: "images/woman-daily-1.jpg",
+        shopeeUrl: "https://s.shopee.co.id/4B2RLvboub    https://s.shopee.co.id/1LiFyVVeXg"
+      },
+      {
+        id: 2,
+        name: "Classic Denim Outfit with a Navy Sweater, Styled Simply",
+        gender: "woman",
+        category: "daily outfit",
+        price: "Under 200K",
+        image: "images/woman-daily-2.jpg",
+        shopeeUrl: "https://s.shopee.co.id/4B2RLvboub  https://s.shopee.co.id/1W1gBAaZIH"
+      }
+    ];
+
+    let activeGender = "all";
+    let activeCategory = "all";
+    let searchQuery = "";
+
+    const grid = document.getElementById("product-grid");
+    const emptyState = document.getElementById("empty-state");
+    const resultCount = document.getElementById("result-count");
+    const searchInput = document.getElementById("search-input");
+
+    function createShopeeButtons(shopeeUrlRaw) {
+      const urls = (shopeeUrlRaw || "").split(/\s+/).filter(Boolean);
+      if (urls.length === 0) return "";
+      if (urls.length === 1) {
+        return `
+          <a
+            href="${urls[0]}"
+            target="_blank"
+            rel="noopener noreferrer sponsored"
+            class="w-full text-center py-2 text-xs font-semibold uppercase tracking-wide border border-neutral-900 text-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors"
+          >
+            Beli di Shopee
+          </a>
+        `;
+      }
+      return urls.map((url, idx) => `
+        <a
+          href="${url}"
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          class="w-full text-center py-1.5 text-[11px] font-semibold uppercase tracking-wide border border-neutral-900 text-neutral-900 hover:bg-neutral-900 hover:text-white transition-colors"
+        >
+          Beli Item ${idx + 1} di Shopee
+        </a>
+      `).join("");
+    }
+
+    function renderProducts() {
+      const filtered = products.filter((item) => {
+        if (!item.name || !item.name.trim()) return false;
+        const matchGender = activeGender === "all" || item.gender === activeGender;
+        const matchCategory = activeCategory === "all" || item.category === activeCategory;
+        const matchSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchGender && matchCategory && matchSearch;
+      });
+
+      resultCount.textContent = `Menampilkan ${filtered.length} outfit`;
+      grid.innerHTML = "";
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      filtered.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "flex flex-col group";
+        card.innerHTML = `
+          <div class="aspect-[3/4] bg-neutral-100 overflow-hidden mb-3">
+            <img
+              src="${item.image}"
+              alt="${item.name}"
+              loading="lazy"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+          </div>
+          <p class="text-[11px] uppercase tracking-wider text-neutral-500">
+            ${item.gender} • ${item.category}
+          </p>
+          <h2 class="text-sm font-medium text-neutral-900 mt-0.5 line-clamp-2 min-h-[2.5rem]">
+            ${item.name}
+          </h2>
+          <p class="text-sm font-bold text-neutral-900 mt-1 mb-3">${item.price}</p>
+          <div class="mt-auto flex flex-col gap-1.5">
+            ${createShopeeButtons(item.shopeeUrl)}
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Event Listener Tab Utama (Woman / Man / Kids)
+    document.querySelectorAll(".gender-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeGender = btn.dataset.gender;
+        document.querySelectorAll(".gender-btn").forEach((b) => {
+          const isActive = b.dataset.gender === activeGender;
+          b.classList.toggle("border-neutral-900", isActive);
+          b.classList.toggle("border-transparent", !isActive);
+          b.classList.toggle("text-neutral-500", !isActive);
+        });
+        renderProducts();
+      });
+    });
+
+    // Event Listener Sub-Section (Daily / Office / Party / Sport)
+    document.querySelectorAll(".cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCategory = btn.dataset.category;
+        document.querySelectorAll(".cat-btn").forEach((b) => {
+          const isActive = b.dataset.category === activeCategory;
+          b.className = isActive
+            ? "cat-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-neutral-900 text-white rounded-sm whitespace-nowrap"
+            : "cat-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 rounded-sm whitespace-nowrap";
+        });
+        renderProducts();
+      });
+    });
+
+    // Event Listener Pencarian
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderProducts();
+    });
+
+    renderProducts();
+  </script>
+</body>
+</html>
